@@ -6,13 +6,15 @@
   <title>MineCarte</title>
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#16181d">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#182029" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <button id="toggle-sidebar" class="icon-btn" title="Afficher / masquer le panneau" aria-label="Panneau">☰</button>
+    <a class="monogram" href="https://www.douzeensemble.fr/"><img src="icons/monogramme.svg" width="32" height="32" alt="Site douzeEnsemble"></a>
     <h1>MineCarte</h1>
     <span id="readonly" class="readonly-chip" hidden title="Carte partagée : consultation seulement, mise à jour automatique.">
       <span id="readonly-text">👁 Lecture seule</span> · <a id="readonly-exit" href="./">Ma carte</a>
@@ -174,6 +176,18 @@
       <button type="button" id="settings-close" class="icon-btn" title="Fermer" aria-label="Fermer">×</button>
     </div>
     <div class="settings">
+      <h3>Apparence et accessibilité</h3>
+      <label class="check">Thème
+        <select data-appearance="theme">
+          <option value="auto">Auto</option>
+          <option value="light">Clair</option>
+          <option value="dark">Sombre</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" data-appearance="largeText"> Texte plus grand</label>
+      <label class="check"><input type="checkbox" data-appearance="highContrast"> Contraste élevé</label>
+      <label class="check"><input type="checkbox" data-appearance="reduceMotion"> Réduire les animations</label>
+
       <h3>Affichage</h3>
       <label class="check"><input type="checkbox" id="opt-grid" checked> Grille (chunks / régions)</label>
       <label class="check"><input type="checkbox" id="opt-labels" checked> Noms des lieux</label>
@@ -246,6 +260,7 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/appearance.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/noise.js"></script>
   <script src="js/terrain.js"></script>
