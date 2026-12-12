@@ -34,6 +34,9 @@
       <input id="global-search" type="search" placeholder="Lieu, chemin ou coordonnées « X Z »…" title="Rechercher un lieu, un chemin ou des coordonnées (raccourci : /)" aria-label="Rechercher un lieu, un chemin ou des coordonnées" aria-controls="search-results" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore data-bwignore>
       <ul id="search-results" class="search-results" role="listbox" hidden></ul>
     </form>
+    <button type="button" class="prefs-btn" title="Apparence et accessibilité" aria-label="Apparence et accessibilité" aria-haspopup="dialog" data-appearance-open>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+    </button>
   </header>
 
   <div class="layout">
@@ -170,24 +173,29 @@
     </form>
   </dialog>
 
+  <dialog id="appearance-dialog" class="settings-dialog" aria-labelledby="appearance-title">
+    <div class="dialog-head">
+      <h2 id="appearance-title">Apparence et accessibilité</h2>
+      <button type="button" class="icon-btn" title="Fermer" aria-label="Fermer" data-appearance-close>×</button>
+    </div>
+    <div class="settings">
+      <div class="themes" role="radiogroup" aria-label="Thème">
+        <label><input type="radio" name="theme" value="auto" data-appearance="theme"><span>Auto</span></label>
+        <label><input type="radio" name="theme" value="light" data-appearance="theme"><span>Clair</span></label>
+        <label><input type="radio" name="theme" value="dark" data-appearance="theme"><span>Sombre</span></label>
+      </div>
+      <label class="check"><input type="checkbox" data-appearance="largeText"> Texte plus grand</label>
+      <label class="check"><input type="checkbox" data-appearance="highContrast"> Contraste élevé</label>
+      <label class="check"><input type="checkbox" data-appearance="reduceMotion"> Réduire les animations</label>
+    </div>
+  </dialog>
+
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
     <div class="dialog-head">
       <h2 id="settings-title">Réglages</h2>
       <button type="button" id="settings-close" class="icon-btn" title="Fermer" aria-label="Fermer">×</button>
     </div>
     <div class="settings">
-      <h3>Apparence et accessibilité</h3>
-      <label class="check">Thème
-        <select data-appearance="theme">
-          <option value="auto">Auto</option>
-          <option value="light">Clair</option>
-          <option value="dark">Sombre</option>
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" data-appearance="largeText"> Texte plus grand</label>
-      <label class="check"><input type="checkbox" data-appearance="highContrast"> Contraste élevé</label>
-      <label class="check"><input type="checkbox" data-appearance="reduceMotion"> Réduire les animations</label>
-
       <h3>Affichage</h3>
       <label class="check"><input type="checkbox" id="opt-grid" checked> Grille (chunks / régions)</label>
       <label class="check"><input type="checkbox" id="opt-labels" checked> Noms des lieux</label>

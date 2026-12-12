@@ -625,3 +625,47 @@ body.readonly .edit { display: none !important; }
 
 /* Version du projet (VER-09) : discrète, en bas de la barre latérale. */
 .app-version { margin: 16px 0 8px; text-align: center; font-size: 0.6875rem; color: var(--muted); }
+
+/* Apparence et accessibilité : bouton rond en haut à droite, fenêtre à part. */
+.topbar { position: relative; padding-right: 4rem; }
+.topbar > .prefs-btn {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 6px 0 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+}
+dialog .themes label {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: 2rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.themes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+dialog .themes label:has(input:checked) { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.themes label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (forced-colors: active) {
+  .themes label:has(input:checked) { outline: 2px solid CanvasText; }
+}

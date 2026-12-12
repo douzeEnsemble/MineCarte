@@ -10,10 +10,12 @@ async function load() {
   await import('../js/appearance.js');
 }
 
+const theme = () => document.querySelector('[data-appearance="theme"]:checked').value;
+const dialog = () => document.getElementById('appearance-dialog');
+
 function choose(key, value) {
-  const el = field(key);
-  if (el.type === 'checkbox') el.checked = value;
-  else el.value = value;
+  const el = key === 'theme' ? document.querySelector(`[data-appearance="theme"][value="${value}"]`) : field(key);
+  el.checked = key === 'theme' ? true : value;
   el.dispatchEvent(new Event('change'));
 }
 
@@ -21,18 +23,39 @@ beforeEach(() => {
   localStorage.clear();
   for (const name of root.getAttributeNames()) root.removeAttribute(name);
   document.body.innerHTML = `
-    <select data-appearance="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select>
-    <input type="checkbox" data-appearance="largeText">
-    <input type="checkbox" data-appearance="highContrast">
-    <input type="checkbox" data-appearance="reduceMotion">`;
+    <button data-appearance-open></button>
+    <dialog id="appearance-dialog">
+      <p></p>
+      <button data-appearance-close></button>
+      <input type="radio" name="theme" value="auto" data-appearance="theme">
+      <input type="radio" name="theme" value="light" data-appearance="theme">
+      <input type="radio" name="theme" value="dark" data-appearance="theme">
+      <input type="checkbox" data-appearance="largeText">
+      <input type="checkbox" data-appearance="highContrast">
+      <input type="checkbox" data-appearance="reduceMotion">
+    </dialog>`;
+  // jsdom n'implémente pas l'ouverture des boîtes de dialogue.
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  HTMLDialogElement.prototype.close = vi.fn();
 });
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('apparence', () => {
+  test('le bouton ouvre la fenêtre ; la croix et le fond la ferment, pas un clic dedans', async () => {
+    await load();
+    document.querySelector('[data-appearance-open]').click();
+    expect(dialog().showModal).toHaveBeenCalledTimes(1);
+    dialog().querySelector('p').click();
+    expect(dialog().close).not.toHaveBeenCalled();
+    document.querySelector('[data-appearance-close]').click();
+    dialog().click();
+    expect(dialog().close).toHaveBeenCalledTimes(2);
+  });
+
   test('par défaut : thème du système et aucun réglage', async () => {
     await load();
-    expect(field('theme').value).toBe('auto');
+    expect(theme()).toBe('auto');
     expect(field('largeText').checked).toBe(false);
     expect(root.getAttributeNames()).toEqual([]);
   });
@@ -40,15 +63,15 @@ describe('apparence', () => {
   test.each(['illisible', 'null', '{"theme":"rose","largeText":"oui"}'])('ignore un contenu invalide : %s', async (raw) => {
     localStorage.setItem(KEY, raw);
     await load();
-    expect(field('theme').value).toBe('auto');
+    expect(theme()).toBe('auto');
     expect(root.getAttributeNames()).toEqual([]);
   });
 
-  test.each(['light', 'dark'])('relit le thème %s et les réglages', async (theme) => {
-    localStorage.setItem(KEY, JSON.stringify({ theme, largeText: true, highContrast: true, reduceMotion: true }));
+  test.each(['light', 'dark'])('relit le thème %s et les réglages', async (choice) => {
+    localStorage.setItem(KEY, JSON.stringify({ theme: choice, largeText: true, highContrast: true, reduceMotion: true }));
     await load();
-    expect(root.getAttribute('data-theme')).toBe(theme);
-    expect(field('theme').value).toBe(theme);
+    expect(root.getAttribute('data-theme')).toBe(choice);
+    expect(theme()).toBe(choice);
     for (const key of ['largeText', 'highContrast', 'reduceMotion']) expect(field(key).checked).toBe(true);
     expect(root.hasAttribute('data-large-text')).toBe(true);
     expect(root.hasAttribute('data-high-contrast')).toBe(true);
@@ -81,8 +104,9 @@ describe('apparence', () => {
 test('la page offre ces réglages et le monogramme', async () => {
   const { readFileSync } = await import('node:fs');
   const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
-  expect([...page.querySelectorAll('#settings-dialog [data-appearance]')].map((el) => el.getAttribute('data-appearance')))
-    .toEqual(['theme', 'largeText', 'highContrast', 'reduceMotion']);
+  expect([...page.querySelectorAll('#appearance-dialog [data-appearance]')].map((el) => el.getAttribute('data-appearance')))
+    .toEqual(['theme', 'theme', 'theme', 'largeText', 'highContrast', 'reduceMotion']);
+  expect(page.querySelector('.topbar [data-appearance-open]').getAttribute('aria-label')).toBe('Apparence et accessibilité');
   const link = page.querySelector('a.monogram');
   expect(link.getAttribute('href')).toBe('https://www.douzeensemble.fr/');
   expect(link.querySelector('img').getAttribute('alt')).toBe('Site douzeEnsemble');
