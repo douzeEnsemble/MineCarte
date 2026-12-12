@@ -1,8 +1,8 @@
 /*
  * Apparence : thème Auto / Clair / Sombre et trois réglages d'accessibilité,
  * gardés dans ce navigateur et reflétés par des attributs sur <html>, que lit
- * style.css. Les cases sont dans la fenêtre Réglages (attribut
- * data-appearance).
+ * style.css. Un bouton en haut à droite ouvre leur fenêtre ; ses champs
+ * portent l'attribut data-appearance.
  */
 (function () {
   'use strict';
@@ -34,13 +34,14 @@
   apply(value);
 
   for (const control of document.querySelectorAll('[data-appearance]')) {
-    // Case à cocher ou liste déroulante : la propriété lue diffère.
+    // Case à cocher, ou l'un des trois boutons radio du thème.
     const field = /** @type {any} */ (control);
+    const radio = field.type === 'radio';
     const key = field.getAttribute('data-appearance');
-    const property = field.type === 'checkbox' ? 'checked' : 'value';
-    field[property] = value[key];
+    if (radio) field.checked = field.value === value[key];
+    else field.checked = value[key];
     field.addEventListener('change', () => {
-      value[key] = field[property];
+      value[key] = radio ? field.value : field.checked;
       apply(value);
       try {
         localStorage.setItem(KEY, JSON.stringify(value));
@@ -49,4 +50,12 @@
       }
     });
   }
+
+  const dialog = /** @type {any} */ (document.getElementById('appearance-dialog'));
+  document.querySelector('[data-appearance-open]').addEventListener('click', () => dialog.showModal());
+  document.querySelector('[data-appearance-close]').addEventListener('click', () => dialog.close());
+  // Un clic sur le fond (hors de la boîte) ferme la fenêtre, comme Échap.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
 })();
