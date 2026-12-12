@@ -10,6 +10,10 @@ l'ordre par `index.html` : `vendor/leaflet`, `utils`, `noise`, `terrain`, `confi
 `store`, `sync`, `undo`, `backups`, `drafts`, `app`. Worker Cloudflare de synchronisation dans `worker/`
 (projet npm séparé, uniquement pour Wrangler).
 
+## Design
+
+L'apparence suit la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website` : neutres communs, un seul accent (cyan diamant, `--accent` / `--primary`), titres en Bricolage Grotesque auto-hébergée (`fonts/`), boutons pilule (rempli pour la seule action principale), thème et accessibilité dans les Réglages (`js/appearance.js`), monogramme « dE » dans la barre du haut. Les couleurs de la carte, des dimensions et des lieux sont des données. Une couleur se déclare une seule fois avec `light-dark()` ; les tailles de texte sont en `rem`.
+
 ## Commandes (racine)
 
 ```sh
