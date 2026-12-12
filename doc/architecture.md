@@ -13,6 +13,7 @@ Un fichier n'utilise que les espaces de noms chargés **avant** lui. Ordre actue
 | # | Fichier | Rôle |
 |---|---|---|
 | 1 | `vendor/leaflet/leaflet.js` | bibliothèque de cartographie |
+| 2 | `js/appearance.js` | thème et accessibilité (autonome) |
 | 2 | `js/utils.js` | fonctions pures (géométrie, formats, recherche) |
 | 3 | `js/noise.js`, `js/terrain.js` | génération du terrain |
 | 4 | `js/config.js`, `js/icons.js` | configuration et icônes |

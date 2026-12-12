@@ -12,6 +12,7 @@
 // app.js (câblage de l'interface : Leaflet, DOM, événements, ~1500 lignes)
 // est découpé en plages de lignes (`fichier:début-fin`), un job de CI chacune.
 export const targets = {
+  'js/appearance.js': ['tests/appearance.test.js'],
   'js/utils.js': ['tests/utils.test.js'],
   'js/noise.js': ['tests/noise.test.js'],
   'js/terrain.js': ['tests/terrain.test.js'],
