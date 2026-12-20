@@ -402,6 +402,81 @@ describe('envoi', () => {
     expect(lastStatus().kind).toBe('idle');
   });
 
+  describe('contrôle de la donnée enregistrée', () => {
+    const MESSAGE = 'Le cloud n’a pas enregistré exactement ta carte.';
+    // Le serveur répond « 200 » mais renvoie une carte altérée.
+    const alter = (real) => async (url, init) => {
+      const res = await real(url, init);
+      if (init.method !== 'PUT') return res;
+      const json = await res.json();
+      return Response.json({ ...json, data: { ...json.data, pois: [] } }, { status: res.status });
+    };
+
+    test('écart : prévient, adopte la version du serveur et ne reboucle pas', async () => {
+      const code = await sync.create();
+      const real = server.fetch;
+      vi.stubGlobal('fetch', alter(real));
+      store.savePoi({ name: 'X' });
+      server.requests.length = 0;
+      await sync.pushNow();
+      expect(lastStatus()).toMatchObject({ kind: 'mismatch', message: MESSAGE });
+      expect(server.requests.filter((r) => r.method === 'PUT')).toHaveLength(1);
+      expect(sync.state.version).toBe(serverState(code).version);
+      expect(store.data.pois.map((p) => p.name)).toEqual(['X']);
+    });
+
+    test('une donnée identique à ce qui a été envoyé ne déclenche rien, même si l’ordre des clés change', async () => {
+      await sync.create();
+      const real = server.fetch;
+      vi.stubGlobal('fetch', async (url, init) => {
+        const res = await real(url, init);
+        if (init.method !== 'PUT') return res;
+        const json = await res.json();
+        const { paths, pois, seed } = json.data;
+        return Response.json({ ...json, data: { seed, pois, paths } }, { status: res.status });
+      });
+      store.savePoi({ name: 'X' });
+      await sync.pushNow();
+      expect(lastStatus().kind).toBe('idle');
+    });
+
+    test('une modification faite pendant l’envoi n’est pas prise pour un écart', async () => {
+      await sync.create();
+      const real = server.fetch;
+      let once = true;
+      vi.stubGlobal('fetch', async (url, init) => {
+        const res = await real(url, init);
+        if (once && init.method === 'PUT') {
+          once = false;
+          store.data.pois.push({ id: 'pendant', name: 'Pendant', links: [] });
+        }
+        return res;
+      });
+      store.savePoi({ name: 'Avant' });
+      await sync.pushNow();
+      expect(statuses.some((s) => s.kind === 'mismatch')).toBe(false);
+    });
+
+    test('« Renvoyer » repousse la carte ; un cloud conforme efface l’écart', async () => {
+      await sync.create();
+      const real = server.fetch;
+      vi.stubGlobal('fetch', alter(real));
+      store.savePoi({ name: 'X' });
+      await sync.pushNow();
+      expect(lastStatus().kind).toBe('mismatch');
+      vi.stubGlobal('fetch', real);
+      await sync.resend();
+      expect(lastStatus().kind).toBe('idle');
+    });
+
+    test('« Renvoyer » qui échoue passe en erreur sans rejet non géré', async () => {
+      await sync.create();
+      vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch'); });
+      await expect(sync.resend()).resolves.toBeUndefined();
+      expect(lastStatus().kind).toBe('error');
+    });
+  });
+
   test('erreurs à l’envoi : code expiré (404), serveur en panne, hors ligne', async () => {
     sync.state = { code: 'AAAAAAAA', version: 0, base: null };
     await expect(sync.pushNow()).rejects.toMatchObject({ status: 404 });

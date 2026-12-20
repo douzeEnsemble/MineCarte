@@ -1856,6 +1856,19 @@ describe('synchronisation cloud', () => {
     expect(show({ kind: 'syncing', at: null })).toBe('Synchronisation…');
     expect(show({ kind: 'error', message: 'Oups', at: null })).toBe('⚠ Oups');
     expect($('#sync-status').dataset.kind).toBe('error');
+    expect($('#sync-resend').hidden).toBe(true);
+    expect(show({ kind: 'mismatch', message: 'Écart', at: null })).toBe('⚠ Écart');
+    expect($('#sync-status').dataset.kind).toBe('mismatch');
+    expect($('#sync-resend').hidden).toBe(false);
+    show({ kind: 'idle', at: null });
+    expect($('#sync-resend').hidden).toBe(true);
+  });
+
+  test('« Renvoyer » relance l’envoi de la carte', async () => {
+    const { app } = await start();
+    const resend = vi.spyOn(app.cloud, 'resend');
+    $('#sync-resend').click();
+    expect(resend).toHaveBeenCalledTimes(1);
   });
 
   test('création impossible', async () => {

@@ -6,6 +6,7 @@ Le détail de la philosophie de test et de la CI est dans `CLAUDE.md` ; ce fichi
 
 - Commits au format conventionnel `type(portée): sujet`, à l'impératif, qui disent le pourquoi (hook : `git config core.hooksPath .githooks`). La version se déduit des commits : ne jamais l'écrire à la main.
 - Ajouter un test à côté du fichier modifié ; couverture et mutation restent à 100 %.
+- Le serveur est garant de la donnée (DATA-01…03 du guide) : après un envoi accepté, `js/sync.js` contrôle que la carte enregistrée est celle qui a été envoyée (figée avant la requête), prévient en cas d'écart (statut `mismatch`) et permet de renvoyer (`resend`, bouton « Renvoyer »).
 - Garder la logique dans des fonctions pures (`js/utils.js`), le DOM et le réseau dans la coque.
 - Un nouveau module s'ajoute aux cibles de `stryker.config.mjs`.
 
