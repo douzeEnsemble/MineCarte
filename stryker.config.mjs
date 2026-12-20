@@ -49,7 +49,7 @@ export const targets = {
   'js/app.js:1276-1315': ['tests/app.test.js'],
   'js/app.js:1316-1350': ['tests/app.test.js'],
   'js/app.js:1351-1425': ['tests/app.test.js'],
-  'js/app.js:1426-1507': ['tests/app.test.js'],
+  'js/app.js:1426-1513': ['tests/app.test.js'],
   'worker/src/index.js': ['worker/test/worker.test.js'],
   'worker/src/code.js': ['worker/test/worker.test.js'],
 };

@@ -1336,10 +1336,12 @@
       pending: 'Modifications en attente d’envoi…',
       syncing: 'Synchronisation…',
       error: `⚠ ${status.message}`,
+      mismatch: `⚠ ${status.message}`,
     }[status.kind];
     const el = $('#sync-status');
     el.textContent = text;
     el.dataset.kind = status.kind;
+    $('#sync-resend').hidden = status.kind !== 'mismatch';
     const badge = $('#sync-badge');
     badge.hidden = !on;
     badge.dataset.kind = status.kind;
@@ -1408,6 +1410,7 @@
 
   $('#sync-copy').addEventListener('click', () => copy(CloudSync.formatCode(cloud.code)));
   $('#sync-now').addEventListener('click', () => cloud.pull());
+  $('#sync-resend').addEventListener('click', () => cloud.resend());
   $('#sync-leave').addEventListener('click', () => {
     if (!confirm('Déconnecter cet appareil du code ? Les données restent sur cet appareil et dans le cloud.')) return;
     cloud.leave();

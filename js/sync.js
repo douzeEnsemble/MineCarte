@@ -13,6 +13,7 @@
   const STATE_KEY = 'minecarte:sync';
   const POLL_MS = 30000;
   const PUSH_DELAY_MS = 1500;
+  const MISMATCH_MESSAGE = 'Le cloud n’a pas enregistré exactement ta carte.';
 
   // JSON à clés triées : deux objets égaux donnent la même chaîne quel que
   // soit l'ordre d'insertion de leurs propriétés.
@@ -204,6 +205,11 @@
       this.setStatus('off');
     }
 
+    // Renvoie la carte de cet appareil après un écart signalé (« mismatch »).
+    resend() {
+      return this.enqueue(() => this.pushNow()).catch(() => {});
+    }
+
     schedulePush() {
       clearTimeout(this.pushTimer);
       this.setStatus('pending');
@@ -215,6 +221,9 @@
       this.setStatus('syncing');
       for (let attempt = 0; attempt < 5; attempt++) {
         const data = snapshot(this.store.data);
+        // Figé avant l'envoi : le snapshot est superficiel, une modification
+        // faite pendant la requête l'altérerait.
+        const sent = stable(JSON.parse(JSON.stringify(data)));
         let res;
         try {
           res = await this.request('PUT', `/${this.state.code}`, { baseVersion: this.state.version, data });
@@ -225,6 +234,13 @@
           this.state.version = res.json.version;
           this.state.base = res.json.data;
           this.saveState();
+          // Le serveur est garant de la donnée : on contrôle qu'il a enregistré
+          // ce qu'on lui a envoyé, sinon on prévient (« Renvoyer »), sans
+          // reboucler en silence.
+          if (stable(res.json.data) !== sent) {
+            this.setStatus('mismatch', MISMATCH_MESSAGE);
+            return;
+          }
           // Une modification faite pendant l'envoi repartira au prochain tour.
           if (this.isDirty()) continue;
           this.setStatus('idle');
